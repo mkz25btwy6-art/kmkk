@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco City Builder — APES Project</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-50: #E1F5EE;
+    --green-100: #9FE1CB;
+    --green-400: #1D9E75;
+    --green-600: #0F6E56;
+    --green-800: #085041;
+    --amber-400: #EF9F27;
+    --red-400: #D85A30;
+    --bg: #f7f9f7;
+    --surface: #ffffff;
+    --surface2: #f0f5f2;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1f1a;
+    --text2: #4a5c50;
+    --text3: #7a9080;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1410;
+      --surface: #161d19;
+      --surface2: #1e2820;
+      --border: rgba(255,255,255,0.1);
+      --text: #e8f0eb;
+      --text2: #9ab8a4;
+      --text3: #5a7a62;
+    }
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    background: var(--green-400);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .header-text { font-size: 13px; color: var(--text3); letter-spacing: 0.03em; }
+
+  .progress-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 2rem;
+  }
+
+  .prog-seg {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.4s;
+  }
+  .prog-seg.done { background: var(--green-400); }
+  .prog-seg.current { background: var(--green-100); }
+
+  .slide { display: none; animation: fadeIn 0.25s ease; }
+  .slide.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .slide-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green-400);
+    margin-bottom: 8px;
+  }
+
+  .slide-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+
+  .slide-desc {
+    font-size: 15px;
+    color: var(--text2);
+    line-height: 1.65;
+    margin-bottom: 2rem;
+  }
+
+  .intro-icon {
+    font-size: 72px;
+    text-align: center;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .questions { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.5rem; }
+
+  .question-block {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .q-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 7px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    cursor: pointer;
+    background: var(--surface2);
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+
+  .opt:hover { border-color: var(--green-100); background: var(--green-50); }
+  .opt.selected { border-color: var(--green-400); background: var(--green-50); }
+
+  @media (prefers-color-scheme: dark) {
+    .opt:hover, .opt.selected { background: rgba(29,158,117,0.12); }
+    .opt.selected { border-color: var(--green-400); }
+  }
+
+  .opt input[type=radio] {
+    margin-top: 2px;
+    accent-color: var(--green-400);
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+  }
+
+  .opt-label { font-size: 14px; color: var(--text); line-height: 1.5; cursor: pointer; }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: var(--green-400);
+    border-color: var(--green-400);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--green-600); border-color: var(--green-600); }
+
+  .err {
+    font-size: 12px;
+    color: var(--red-400);
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* Result screen */
+  .city-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+
+  .city-emoji { font-size: 72px; line-height: 1; margin-bottom: 12px; display: block; }
+  .city-name { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .city-subtitle { font-size: 14px; color: var(--text3); }
+
+  .score-row {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .score-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 12px; }
+
+  .stars { display: flex; gap: 8px; margin-bottom: 14px; }
+
+  .star {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    transition: background 0.3s, border-color 0.3s, transform 0.2s;
+    font-size: 18px;
+    color: var(--text3);
+  }
+
+  .star.lit {
+    background: var(--green-400);
+    border-color: var(--green-400);
+    color: #fff;
+    transform: scale(1.05);
+  }
+
+  .score-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .score-desc { font-size: 14px; color: var(--text2); line-height: 1.65; }
+
+  .breakdown-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .bd-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 14px; }
+
+  .bk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .bk-item:last-child { margin-bottom: 0; }
+
+  .bk-label { font-size: 13px; color: var(--text2); min-width: 130px; }
+
+  .bk-bar-wrap {
+    flex: 1;
+    height: 7px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+
+  .bk-bar { height: 100%; border-radius: 4px; background: var(--green-400); transition: width 0.7s cubic-bezier(0.4,0,0.2,1); }
+  .bk-bar.mid { background: var(--amber-400); }
+  .bk-bar.bad { background: var(--red-400); }
+
+  .bk-pct { font-size: 12px; color: var(--text3); min-width: 34px; text-align: right; font-family: 'DM Mono', monospace; }
+
+  .restart-row { text-align: center; margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+    <span class="header-text">APES Final Project · Urbanization</span>
+  </div>
+
+  <div class="progress-bar" id="progBar">
+    <div class="prog-seg current" id="dot0"></div>
+    <div class="prog-seg" id="dot1"></div>
+    <div class="prog-seg" id="dot2"></div>
+    <div class="prog-seg" id="dot3"></div>
+    <div class="prog-seg" id="dot4"></div>
+    <div class="prog-seg" id="dot5"></div>
+  </div>
+
+  <!-- Intro -->
+  <div class="slide active" id="slide0">
+    <div class="slide-tag">intro</div>
+    <div class="slide-title">Build your eco city</div>
+    <div class="slide-desc">You're the urban planner of a brand-new city. Every choice you make will shape how your city interacts with the environment. Answer 5 rounds of questions to find out how green your city really is.</div>
+    <div class="intro-icon">🏙️</div>
+    <div class="nav-row">
+      <div></div>
+      <button class="btn btn-primary" onclick="goSlide(1)">Start building →</button>
+    </div>
+  </div>
+
+  <!-- Round 1 -->
+  <div class="slide" id="slide1">
+    <div class="slide-tag">Round 1 · Water management</div>
+    <div class="slide-title">Managing stormwater &amp; runoff</div>
+    <div class="slide-desc">Urban surfaces like pavement prevent water from soaking into the ground, causing runoff that pollutes local waterways. How will your city handle it?</div>
+    <div class="questions">
+      <div class="question-block">
+        <div class="q-num">Question 1</div>
+        <div class="q-text">What type of pavement will you use on your city's roads and sidewalks?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1a" value="0" onchange="selectOpt(this)"><span class="opt-label">Standard asphalt — cheap and durable</span></label>
+          <label class="opt"><input type="radio" name="q1a" value="1" onchange="selectOpt(this)"><span class="opt-label">Permeable pavement — allows rainwater to filter into the ground</span></label>
+          <label class="opt"><input type="radio" name="q1a" value="0.5" onchange="selectOpt(this)"><span class="opt-label">A mix of permeable in parks and asphalt on main roads</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 2</div>
+        <div class="q-text">Where will stormwater runoff from streets be directed?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1b" value="0" onchange="selectOpt(this)"><span class="opt-label">Directly into the nearest river or ocean</span></label>
+          <label class="opt"><input type="radio" name="q1b" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Into a treatment plant before being released</span></label>
+          <label class="opt"><input type="radio" name="q1b" value="1" onchange="selectOpt(this)"><span class="opt-label">Through bioswales and constructed wetlands that naturally filter it</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 3</div>
+        <div class="q-text">How will your city manage the urban heat island effect?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1c" value="0" onchange="selectOpt(this)"><span class="opt-label">Dark roofs and dense pavement — prioritize low upfront cost</span></label>
+          <label class="opt"><input type="radio" name="q1c" value="1" onchange="selectOpt(this)"><span class="opt-label">Green roofs, white roofs, and urban tree canopy coverage</span></label>
+          <label class="opt"><input type="radio" name="q1c" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Only require reflective roofs on large commercial buildings</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err1">Please answer all questions before continuing.</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goSlide(0)">← Back</button>
+      <button class="btn btn-primary" onclick="nextSlide(1, 2, ['q1a','q1b','q1c'])">Next →</button>
+    </div>
+  </div>
+
+  <!-- Round 2 -->
+  <div class="slide" id="slide2">
+    <div class="slide-tag">Round 2 · Energy &amp; emissions</div>
+    <div class="slide-title">Powering your city</div>
+    <div class="slide-desc">Cities consume massive amounts of energy. Your energy choices will determine your city's carbon footprint and air quality for generations.</div>
+    <div class="questions">
+      <div class="question-block">
+        <div class="q-num">Question 4</div>
+        <div class="q-text">What will be your city's primary energy source?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q2a" value="0" onchange="selectOpt(this)"><span class="opt-label">Coal — the most abundant local resource</span></label>
+          <label class="opt"><input type="radio" name="q2a" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Natural gas — lower emissions than coal</span></label>
+          <label class="opt"><input type="radio" name="q2a" value="1" onchange="selectOpt(this)"><span class="opt-label">Solar and wind with battery storage</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 5</div>
+        <div class="q-text">How will residents get around the city?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q2b" value="0" onchange="selectOpt(this)"><span class="opt-label">Private gas-powered cars only — prioritize road expansion</span></label>
+          <label class="opt"><input type="radio" name="q2b" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Cars plus one electric bus line connecting key areas</span></label>
+          <label class="opt"><input type="radio" name="q2b" value="1" onchange="selectOpt(this)"><span class="opt-label">Extensive public transit, bike lanes, and walkable neighborhoods</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err2">Please answer all questions before continuing.</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goSlide(1)">← Back</button>
+      <button class="btn btn-primary" onclick="nextSlide(2, 3, ['q2a','q2b'])">Next →</button>
+    </div>
+  </div>
+
+  <!-- Round 3 -->
+  <div class="slide" id="slide3">
+    <div class="slide-tag">Round 3 · Green space &amp; biodiversity</div>
+    <div class="slide-title">Nature in your city</div>
+    <div class="slide-desc">Urban green space provides ecosystem services like air filtration, mental health benefits, and habitat for wildlife — but it competes with development.</div>
+    <div class="questions">
+      <div class="question-block">
+        <div class="q-num">Question 6</div>
+        <div class="q-text">How much of your city's land will be dedicated to parks and green space?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3a" value="0" onchange="selectOpt(this)"><span class="opt-label">Less than 5% — land is needed for housing and commerce</span></label>
+          <label class="opt"><input type="radio" name="q3a" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Around 10–15% — a few large parks downtown</span></label>
+          <label class="opt"><input type="radio" name="q3a" value="1" onchange="selectOpt(this)"><span class="opt-label">Over 20% — distributed green corridors connecting neighborhoods</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 7</div>
+        <div class="q-text">How will your city handle new construction near natural habitats?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3b" value="0" onchange="selectOpt(this)"><span class="opt-label">No special restrictions — development drives economic growth</span></label>
+          <label class="opt"><input type="radio" name="q3b" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Require environmental impact reports but allow most projects</span></label>
+          <label class="opt"><input type="radio" name="q3b" value="1" onchange="selectOpt(this)"><span class="opt-label">Enforce habitat protection zones and require wildlife corridors</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 8</div>
+        <div class="q-text">What will you plant in your city's landscaping?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3c" value="0" onchange="selectOpt(this)"><span class="opt-label">Decorative non-native species that look appealing year-round</span></label>
+          <label class="opt"><input type="radio" name="q3c" value="0.5" onchange="selectOpt(this)"><span class="opt-label">A mix of native and ornamental plants</span></label>
+          <label class="opt"><input type="radio" name="q3c" value="1" onchange="selectOpt(this)"><span class="opt-label">Exclusively native plants and pollinator gardens</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err3">Please answer all questions before continuing.</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goSlide(2)">← Back</button>
+      <button class="btn btn-primary" onclick="nextSlide(3, 4, ['q3a','q3b','q3c'])">Next →</button>
+    </div>
+  </div>
+
+  <!-- Round 4 -->
+  <div class="slide" id="slide4">
+    <div class="slide-tag">Round 4 · Waste &amp; resources</div>
+    <div class="slide-title">What does your city throw away?</div>
+    <div class="slide-desc">Solid waste and resource management are major environmental challenges for cities. Landfills produce methane; untreated waste pollutes soil and groundwater.</div>
+    <div class="questions">
+      <div class="question-block">
+        <div class="q-num">Question 9</div>
+        <div class="q-text">How will your city handle solid waste?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q4a" value="0" onchange="selectOpt(this)"><span class="opt-label">Single stream to a landfill — simplest and cheapest option</span></label>
+          <label class="opt"><input type="radio" name="q4a" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Recycling program for plastics, glass, and metals</span></label>
+          <label class="opt"><input type="radio" name="q4a" value="1" onchange="selectOpt(this)"><span class="opt-label">Mandatory composting + recycling + waste-to-energy for remainder</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 10</div>
+        <div class="q-text">Where will your city's drinking water come from?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q4b" value="0" onchange="selectOpt(this)"><span class="opt-label">Groundwater pumped from aquifers without recharge programs</span></label>
+          <label class="opt"><input type="radio" name="q4b" value="0.5" onchange="selectOpt(this)"><span class="opt-label">A single surface reservoir with standard treatment</span></label>
+          <label class="opt"><input type="radio" name="q4b" value="1" onchange="selectOpt(this)"><span class="opt-label">Multiple sources including rainwater harvesting, aquifer recharge, and recycled water</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err4">Please answer all questions before continuing.</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goSlide(3)">← Back</button>
+      <button class="btn btn-primary" onclick="nextSlide(4, 5, ['q4a','q4b'])">Next →</button>
+    </div>
+  </div>
+
+  <!-- Round 5 -->
+  <div class="slide" id="slide5">
+    <div class="slide-tag">Round 5 · Planning &amp; policy</div>
+    <div class="slide-title">Designing your city's future</div>
+    <div class="slide-desc">Urban planning decisions lock in environmental outcomes for decades. Zoning laws, density policies, and environmental regulations shape everything else.</div>
+    <div class="questions">
+      <div class="question-block">
+        <div class="q-num">Question 11</div>
+        <div class="q-text">How will you zone residential areas?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q5a" value="0" onchange="selectOpt(this)"><span class="opt-label">Low-density sprawl — single family homes spread across a wide area</span></label>
+          <label class="opt"><input type="radio" name="q5a" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Mixed density — some sprawl plus medium-rise apartments near transit</span></label>
+          <label class="opt"><input type="radio" name="q5a" value="1" onchange="selectOpt(this)"><span class="opt-label">High-density mixed-use — walkable, reduces land consumption and commutes</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 12</div>
+        <div class="q-text">Will your city enforce environmental regulations on businesses?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q5b" value="0" onchange="selectOpt(this)"><span class="opt-label">No — regulations hurt economic competitiveness</span></label>
+          <label class="opt"><input type="radio" name="q5b" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Voluntary programs and tax incentives for green businesses</span></label>
+          <label class="opt"><input type="radio" name="q5b" value="1" onchange="selectOpt(this)"><span class="opt-label">Strict emissions caps, pollution fines, and mandatory sustainability reporting</span></label>
+        </div>
+      </div>
+      <div class="question-block">
+        <div class="q-num">Question 13</div>
+        <div class="q-text">How will your city prepare for climate change impacts?</div>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q5c" value="0" onchange="selectOpt(this)"><span class="opt-label">React after disasters occur — rebuilding is cheaper than prevention</span></label>
+          <label class="opt"><input type="radio" name="q5c" value="0.5" onchange="selectOpt(this)"><span class="opt-label">Some flood barriers and updated building codes for new construction</span></label>
+          <label class="opt"><input type="radio" name="q5c" value="1" onchange="selectOpt(this)"><span class="opt-label">Comprehensive resilience plan: floodplains restored, infrastructure upgraded, early warning systems</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="err5">Please answer all questions before continuing.</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goSlide(4)">← Back</button>
+      <button class="btn btn-primary" onclick="showResult()">See my city →</button>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="slide" id="slideResult">
+    <div class="slide-tag">your city</div>
+    <div class="slide-title" id="resultTitle">Your city is revealed!</div>
+
+    <div class="city-card">
+      <span class="city-emoji" id="cityArt">🏙️</span>
+      <div class="city-name" id="cityName">—</div>
+      <div class="city-subtitle" id="citySubtitle">—</div>
+    </div>
+
+    <div class="score-row">
+      <div class="score-label">Environmental friendliness</div>
+      <div class="stars">
+        <div class="star" id="s1"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div class="star" id="s2"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div class="star" id="s3"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div class="star" id="s4"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div class="star" id="s5"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+      </div>
+      <div class="score-title" id="scoreTitle"></div>
+      <div class="score-desc" id="scoreDesc"></div>
+    </div>
+
+    <div class="breakdown-card">
+      <div class="bd-title">Performance by category</div>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="restart-row">
+      <button class="btn" onclick="restart()">← Start over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var answers = {};
+  var currentSlide = 0;
+
+  function goSlide(n) {
+    var prev = currentSlide === 'Result' ? 'slideResult' : 'slide' + currentSlide;
+    document.getElementById(prev).classList.remove('active');
+    var next = n === 'Result' ? 'slideResult' : 'slide' + n;
+    document.getElementById(next).classList.add('active');
+    currentSlide = n;
+    updateProgress(typeof n === 'number' ? n : 6);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(n) {
+    for (var i = 0; i < 6; i++) {
+      var dot = document.getElementById('dot' + i);
+      if (!dot) continue;
+      dot.classList.remove('done', 'current');
+      if (i < n) dot.classList.add('done');
+      else if (i === n) dot.classList.add('current');
+    }
+  }
+
+  function selectOpt(radio) {
+    var opts = radio.closest('.options').querySelectorAll('.opt');
+    opts.forEach(function(o) { o.classList.remove('selected'); });
+    radio.closest('.opt').classList.add('selected');
+    answers[radio.name] = parseFloat(radio.value);
+  }
+
+  function nextSlide(from, to, names) {
+    var missing = names.some(function(n) { return answers[n] === undefined || answers[n] === null; });
+    var err = document.getElementById('err' + from);
+    if (missing) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    goSlide(to);
+  }
+
+  function showResult() {
+    var names = ['q5a','q5b','q5c'];
+    var missing = names.some(function(n) { return answers[n] === undefined; });
+    var err = document.getElementById('err5');
+    if (missing) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+
+    var cats = {
+      water: (answers.q1a + answers.q1b + answers.q1c) / 3,
+      energy: (answers.q2a + answers.q2b) / 2,
+      green: (answers.q3a + answers.q3b + answers.q3c) / 3,
+      waste: (answers.q4a + answers.q4b) / 2,
+      policy: (answers.q5a + answers.q5b + answers.q5c) / 3
+    };
+
+    var total = (cats.water + cats.energy + cats.green + cats.waste + cats.policy) / 5;
+    var score = Math.round(total * 5);
+    if (score < 1) score = 1;
+
+    var cities = [
+      { name: 'Smogville', art: '🏭', subtitle: 'Heavy industrial city', title: 'Heavy industrial city', desc: 'Your city prioritizes growth over environment. Runoff pollutes local waterways, air quality is poor, and biodiversity has declined. Not too late to change course — but major investment is needed.' },
+      { name: 'Greytown', art: '🏗️', subtitle: 'Developing city', title: 'Developing city', desc: 'Some green initiatives exist, but most systems still rely on outdated practices. Urban runoff remains a problem, and emissions are above average. A few key upgrades could make a big difference.' },
+      { name: 'Greenfield', art: '🌆', subtitle: 'Mixed progress city', title: 'Mixed progress city', desc: 'Your city is on the right track. Several eco-friendly systems are in place, though gaps remain. Residents enjoy decent green space and water quality is improving.' },
+      { name: 'Eco Haven', art: '🌿', subtitle: 'Sustainable city', title: 'Sustainable city', desc: 'Strong environmental policies and infrastructure make your city a regional leader. Stormwater is managed well, energy is largely renewable, and green corridors support local biodiversity.' },
+      { name: 'BioTopia', art: '🌱', subtitle: 'Model eco city', title: 'Model eco city', desc: 'Exceptional! Your city is a model for sustainable urban development. Runoff is virtually eliminated through permeable surfaces and wetlands, renewable energy powers everything, and nature is woven into every neighborhood.' }
+    ];
+
+    var c = cities[score - 1];
+    document.getElementById('cityArt').textContent = c.art;
+    document.getElementById('cityName').textContent = c.name;
+    document.getElementById('citySubtitle').textContent = c.subtitle;
+    document.getElementById('resultTitle').textContent = c.name;
+    document.getElementById('scoreTitle').textContent = c.title;
+    document.getElementById('scoreDesc').textContent = c.desc;
+
+    for (var i = 1; i <= 5; i++) {
+      if (i <= score) document.getElementById('s' + i).classList.add('lit');
+    }
+
+    var catLabels = {
+      water: 'Water & runoff',
+      energy: 'Energy & emissions',
+      green: 'Green space',
+      waste: 'Waste & resources',
+      policy: 'Planning & policy'
+    };
+
+    var bd = document.getElementById('breakdown');
+    bd.innerHTML = '';
+    Object.keys(cats).forEach(function(k) {
+      var pct = Math.round(cats[k] * 100);
+      var cls = pct >= 70 ? '' : pct >= 40 ? 'mid' : 'bad';
+      bd.innerHTML += '<div class="bk-item"><div class="bk-label">' + catLabels[k] + '</div><div class="bk-bar-wrap"><div class="bk-bar ' + cls + '" style="width:' + pct + '%"></div></div><div class="bk-pct">' + pct + '%</div></div>';
+    });
+
+    goSlide('Result');
+    document.querySelectorAll('.prog-seg').forEach(function(d) {
+      d.classList.add('done');
+      d.classList.remove('current');
+    });
+  }
+
+  function restart() {
+    answers = {};
+    document.querySelectorAll('input[type=radio]').forEach(function(r) { r.checked = false; });
+    document.querySelectorAll('.opt').forEach(function(o) { o.classList.remove('selected'); });
+    document.querySelectorAll('.star').forEach(function(s) { s.classList.remove('lit'); });
+    document.querySelectorAll('.err').forEach(function(e) { e.style.display = 'none'; });
+    goSlide(0);
+  }
+</script>
+</body>
+</html>
